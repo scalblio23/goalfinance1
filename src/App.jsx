@@ -131,8 +131,10 @@ export default function App() {
 
   const next = () => setStep((s) => Math.min(s + 1, 8))
   const back = () => {
-    // If on debt type (step 3) and user doesn't own property, skip back over mortgage (step 2)
-    if (step === 3 && data.ownsProperty === 'No') {
+    // If disqualified or on debt type after skipping mortgage, go back to property question
+    if (step === 9) {
+      setStep(1)
+    } else if (step === 3 && data.ownsProperty === 'No') {
       setStep(1)
     } else {
       setStep((s) => Math.max(s - 1, 0))
@@ -142,9 +144,9 @@ export default function App() {
   // Auto-advance for single-select questions
   const pick = (key, val) => {
     set(key, val)
-    // If user selects "No" to property ownership, skip the mortgage question
+    // If user selects "No" to property ownership, disqualify them
     if (key === 'ownsProperty' && val === 'No') {
-      setTimeout(() => setStep(3), 220)
+      setTimeout(() => setStep(9), 220)
     } else {
       setTimeout(() => setStep((s) => Math.min(s + 1, 8)), 220)
     }
@@ -357,10 +359,33 @@ export default function App() {
           </div>
         )}
 
-        {step >= 1 && step <= 7 && (
+        {(step >= 1 && step <= 7 || step === 9) && (
           <button className="back" onClick={back}>
             ← Back
           </button>
+        )}
+
+        {/* ---------------- DISQUALIFIED ---------------- */}
+        {step === 9 && (
+          <div className="thanks">
+            <div className="tick" style={{ background: '#fff3cd' }}>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 9v4M12 17h.01"
+                  stroke="#b45309"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="12" cy="12" r="10" stroke="#b45309" strokeWidth="2.6" />
+              </svg>
+            </div>
+            <h2>Sorry, you don't qualify</h2>
+            <p>
+              Unfortunately, our debt consolidation options require property ownership as security.
+              We're unable to proceed with your application at this time.
+            </p>
+          </div>
         )}
 
         {/* ---------------- THANK YOU ---------------- */}
